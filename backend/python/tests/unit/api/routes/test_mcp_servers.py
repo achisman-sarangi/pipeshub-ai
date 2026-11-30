@@ -1409,6 +1409,24 @@ def _instance_in_callers_org() -> Iterator[None]:
 
 @pytest.mark.usefixtures("_instance_in_callers_org")
 class TestHandleOauthCallback:
+    @pytest.mark.asyncio
+    async def test_failed_credential_write_is_reported_without_sign_in_side_effects(self) -> None:
+        from app.agents.mcp.models import OAuthTokens
+
+        config_service = self._callback_store(
+            self._state_record(), {"/dcr-clients/inst-1": {"clientId": "cid-1", "clientSecret": "s"}},
+        )
+        config_service.set_config.return_value = False
+        exchange = AsyncMock(return_value=OAuthTokens(access_token="at", refresh_token="rt"))
+
+        with patch("app.api.routes.mcp_servers.step_up.clear_step_up_scopes", new_callable=AsyncMock) as clear_scopes:
+            result = await self._call_back(config_service, exchange)
+
+        assert result["success"] is False
+        assert result["error"] == "credential_save_failed"
+        assert config_service.set_config.await_args.args[0] == get_mcp_credentials_path("inst-1", "user-1")
+        clear_scopes.assert_not_awaited()
+
     def _state_record(self, **overrides) -> dict:
         record = {
             "instanceId": "inst-1",

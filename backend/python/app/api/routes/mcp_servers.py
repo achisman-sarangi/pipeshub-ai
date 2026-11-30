@@ -1628,7 +1628,13 @@ async def handle_oauth_callback(
         "updatedAt": now_ms,
         "connectedAt": now_ms,
     }
-    await config_service.set_config(get_mcp_credentials_path(instance_id, user_id), record)
+    credential_path = get_mcp_credentials_path(instance_id, user_id)
+    if not await config_service.set_config(credential_path, record):
+        return {
+            "success": False,
+            "error": "credential_save_failed",
+            "errorMessage": "Could not save your MCP sign-in. Please try connecting again.",
+        }
     await step_up.clear_step_up_scopes(config_service, instance_id, user_id)
 
     from app.connectors.core.base.token_service.startup_service import startup_service
@@ -1636,7 +1642,7 @@ async def handle_oauth_callback(
     refresh_service = startup_service.get_mcp_token_refresh_service()
     if refresh_service:
         await refresh_service.schedule_token_refresh(
-            get_mcp_credentials_path(instance_id, user_id),
+            credential_path,
             tokens,
             **build_schedule_refresh_kwargs(org_id),
         )

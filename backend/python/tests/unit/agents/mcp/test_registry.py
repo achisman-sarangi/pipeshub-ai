@@ -78,6 +78,7 @@ class TestMCPRegistry:
         assert "atlassian_rovo" in type_ids
         assert "linear" in type_ids
         assert "notion" in type_ids
+        assert "todoist" in type_ids
         assert "slack" in type_ids
         assert "exa" in type_ids
         assert "box" in type_ids
@@ -85,6 +86,26 @@ class TestMCPRegistry:
         assert "stripe" in type_ids
         assert "context7" in type_ids
         assert "huggingface" in type_ids
+
+    def test_todoist_uses_official_hosted_oauth_server(self) -> None:
+        registry = MCPRegistry()
+        registry.auto_discover_templates()
+        template = registry.get_template("todoist")
+
+        assert template is not None
+        assert template.type_id == "todoist"
+        assert template.display_name == "Todoist"
+        assert template.transport == MCPTransport.STREAMABLE_HTTP
+        assert template.default_auth_mode == MCPAuthMode.OAUTH
+        assert template.supported_auth_modes == [MCPAuthMode.OAUTH]
+        assert template.default_url == "https://ai.todoist.net/mcp"
+        assert template.authorization_url == "https://todoist.com/oauth/authorize"
+        assert template.token_url == "https://todoist.com/oauth/access_token"
+        assert template.supports_dcr is True
+        assert template.default_scopes == []
+        assert template.icon == "/icons/connectors/todoist.svg"
+        assert template.documentation_url == "https://github.com/Doist/todoist-mcp"
+        assert template.authorization_params == {}
 
     def test_auto_discover_templates_are_well_formed(self) -> None:
         """Every registered template must carry the fields its own transport/auth mode

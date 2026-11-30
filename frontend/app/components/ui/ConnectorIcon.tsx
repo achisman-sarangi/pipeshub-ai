@@ -65,6 +65,7 @@ export type ConnectorType =
   | 'gitlab'
   | 'github'
   | 'servicenow'
+  | 'todoist'
   | 'zendesk'
   | 'zammad'
   // Enterprise & Admin
@@ -165,6 +166,7 @@ export const CONNECTOR_ICONS: Record<ConnectorType, { svg: string | null; fallba
   'jira': { svg: svg('jira'), fallback: 'bug_report' },
   'linear': { svg: svg('linear'), fallback: 'view_kanban', needDarkModeInvert: true },
   'servicenow': { svg: svg('servicenow'), fallback: 'build' },
+  'todoist': { svg: svg('todoist'), fallback: 'checklist' },
   'zendesk': { svg: svg('zendesk'), fallback: 'support' },
   'zammad': { svg: svg('zammad'), fallback: 'support_agent' },
   // Enterprise & Admin
